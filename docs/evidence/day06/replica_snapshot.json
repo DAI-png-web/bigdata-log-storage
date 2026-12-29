@@ -1,0 +1,28 @@
+{
+  "redis_replica_available": true,
+  "item_cache_present": true,
+  "item_cache_data": {
+    "event_date": "2017-12-03",
+    "item_id": 2279428,
+    "category_id": 2303546,
+    "pv": 98,
+    "fav": 7,
+    "cart": 3,
+    "buy": 0,
+    "total": 108
+  },
+  "rank_entries": [
+    {
+      "item_id": 2279428,
+      "total": 108
+    },
+    {
+      "item_id": 812879,
+      "total": 107
+    },
+    {
+      "item_id": 1535294,
+      "total": 106
+    }
+  ]
+}

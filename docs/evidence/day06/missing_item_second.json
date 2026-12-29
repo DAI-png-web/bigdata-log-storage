@@ -1,0 +1,9 @@
+{
+  "found": false,
+  "event_date": "2017-12-03",
+  "cache_hit": true,
+  "source": "redis_negative_cache",
+  "redis_available": true,
+  "elapsed_ms": 2.356,
+  "data": null
+}

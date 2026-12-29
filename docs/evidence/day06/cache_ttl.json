@@ -1,0 +1,5 @@
+{
+  "item_cache_ttl_seconds": 300,
+  "missing_cache_ttl_seconds": -2,
+  "ranking_ttl_seconds": 600
+}

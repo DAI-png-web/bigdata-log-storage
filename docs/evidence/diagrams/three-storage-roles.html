@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>项目三存储分工与运行机制</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 1920px;
+      height: 1200px;
+      overflow: hidden;
+      background: #f4f7fb;
+      color: #172033;
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+    .page {
+      width: 1920px;
+      height: 1200px;
+      padding: 24px 34px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 35px;
+      letter-spacing: 1px;
+      color: #10213f;
+    }
+    .subtitle {
+      margin-top: 6px;
+      font-size: 17px;
+      color: #5a6880;
+    }
+    .legend {
+      display: flex;
+      gap: 18px;
+      font-size: 15px;
+      color: #4d5b72;
+      background: #ffffff;
+      border: 1px solid #dbe3ef;
+      border-radius: 14px;
+      padding: 12px 18px;
+      box-shadow: 0 4px 18px rgba(27, 48, 90, .05);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 7px;
+    }
+    .pipeline {
+      height: 64px;
+      border-radius: 16px;
+      background: #11233f;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      padding: 0 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(16, 35, 63, .16);
+    }
+    .pipe-node {
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .18);
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pipe-arrow {
+      color: #8ec5ff;
+      font-size: 25px;
+      font-weight: 700;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      height: 714px;
+      margin-bottom: 16px;
+    }
+    .card {
+      border-radius: 20px;
+      background: #fff;
+      padding: 20px 22px 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(32, 48, 78, .08);
+      border: 1px solid #dde5f0;
+      display: flex;
+      flex-direction: column;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 7px;
+    }
+    .minio::before { background: #0f8f7f; }
+    .clickhouse::before { background: #2563eb; }
+    .redis::before { background: #dc3f3f; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-top: 4px;
+      margin-bottom: 12px;
+    }
+    .num {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .minio .num { background: #0f8f7f; }
+    .clickhouse .num { background: #2563eb; }
+    .redis .num { background: #dc3f3f; }
+    .card h2 {
+      margin: 0;
+      font-size: 29px;
+      line-height: 1.05;
+      color: #13223c;
+    }
+    .role-tag {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .minio .role-tag { color: #08715f; background: #e5f8f3; }
+    .clickhouse .role-tag { color: #1d4ed8; background: #eaf1ff; }
+    .redis .role-tag { color: #b91c1c; background: #feecec; }
+    .lead {
+      margin: 0 0 12px;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #495870;
+      min-height: 51px;
+    }
+    .diagram {
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+    .minio .diagram { background: #f0fbf8; border: 1px solid #bfe9df; }
+    .clickhouse .diagram { background: #f1f6ff; border: 1px solid #c8d9ff; }
+    .redis .diagram { background: #fff3f3; border: 1px solid #f7c9c9; }
+    .bucket, .table-box, .redis-box {
+      border-radius: 9px;
+      padding: 8px 10px;
+      background: #fff;
+      border: 1px solid #d7e3e8;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+    .bucket strong, .table-box strong, .redis-box strong {
+      font-size: 15px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .row-line {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .row-line > * { flex: 1; }
+    .small-arrow {
+      flex: 0 0 18px !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #65758c;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .small-arrow.down {
+      height: 14px;
+      font-size: 17px;
+    }
+    .keyline {
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .75);
+      padding: 7px 10px;
+      font-size: 14px;
+      color: #42516b;
+      line-height: 1.4;
+    }
+    .section-label {
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #78869c;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+    ul {
+      margin: 0;
+      padding-left: 21px;
+    }
+    li {
+      margin: 6px 0;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #33425a;
+    }
+    li strong { color: #17253f; }
+    .metrics {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding-top: 12px;
+    }
+    .metric {
+      background: #f5f8fc;
+      border: 1px solid #dfe7f1;
+      border-radius: 11px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .metric b {
+      display: block;
+      font-size: 18px;
+      color: #13223c;
+      line-height: 1.1;
+    }
+    .metric span {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: #6b7990;
+    }
+    .bottom {
+      height: 202px;
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 18px;
+    }
+    .flow-panel, .relation-panel {
+      background: #fff;
+      border: 1px solid #dce5f0;
+      border-radius: 18px;
+      padding: 15px 18px;
+      box-shadow: 0 6px 20px rgba(32, 48, 78, .06);
+    }
+    .panel-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #17263f;
+      margin-bottom: 11px;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 58px;
+    }
+    .flow-box {
+      border-radius: 11px;
+      padding: 10px 12px;
+      border: 1px solid #d6e0ec;
+      background: #f8fafc;
+      font-size: 15px;
+      line-height: 1.25;
+      font-weight: 700;
+      text-align: center;
+      flex: 1;
+    }
+    .flow-box.redis { background: #fff0f0; border-color: #f3c2c2; color: #a12020; }
+    .flow-box.ch { background: #eef4ff; border-color: #c4d6ff; color: #1e4dbb; }
+    .flow-box.api { background: #f2eeff; border-color: #d4c7ff; color: #6135bd; }
+    .flow-arrow {
+      flex: 0 0 auto;
+      font-size: 22px;
+      font-weight: 800;
+      color: #718199;
+    }
+    .flow-note {
+      margin-top: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+      color: #55657e;
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: #eaf7ef;
+      color: #187341;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill.warn { background: #fff4dd; color: #9a6400; }
+    .pill.fail { background: #feecec; color: #b42318; }
+    .relation-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .relation-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #43516a;
+      background: #f8fafc;
+      border: 1px solid #e1e8f1;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin: 4px 0;
+    }
+    .rel-tag {
+      border-radius: 7px;
+      padding: 4px 8px;
+      color: #fff;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .rel-minio { background: #0f8f7f; }
+    .rel-ch { background: #2563eb; }
+    .rel-redis { background: #dc3f3f; }
+    .rel-api { background: #6d3fc4; }
+    footer {
+      margin-top: 10px;
+      height: 42px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #6a788e;
+      font-size: 14px;
+    }
+    footer strong { color: #33425a; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>项目三存储分工与运行机制</h1>
+        <div class="subtitle">电商用户行为日志混合存储平台 · MinIO / ClickHouse / Redis · 单机 Docker Compose 实验环境</div>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#0f8f7f"></i>对象归档</span>
+        <span><i class="dot" style="background:#2563eb"></i>分析主存储</span>
+        <span><i class="dot" style="background:#dc3f3f"></i>缓存与在线状态</span>
+      </div>
+    </header>
+
+    <div class="pipeline">
+      <div class="pipe-node">天池原始日志</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">Python 抽样清洗</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">MinIO 对象归档</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">ClickHouse 明细分区</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">Redis 缓存与排行</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">FastAPI 查询服务</div>
+    </div>
+
+    <div class="cards">
+      <section class="card minio">
+        <div class="card-head">
+          <div class="num">01</div>
+          <div>
+            <h2>MinIO</h2>
+            <span class="role-tag">对象存储层 · 保存大文件与冷数据</span>
+          </div>
+        </div>
+        <p class="lead">保存原始样本、清洗后的 Parquet 归档和 20–100KB 大 JSON，为 ClickHouse 提供可追溯的数据源。</p>
+
+        <div class="diagram">
+          <div class="bucket"><strong>raw-zone</strong>原始样本 · 1,000 行 CSV · 36,684 B</div>
+          <div class="bucket"><strong>lake-zone</strong>taobao_clean.parquet · 40,973,496 B · zstd</div>
+          <div class="bucket"><strong>payload-zone</strong>event_id=1.json · 65,665 B 大对象</div>
+        </div>
+
+        <div class="section-label">怎么起作用</div>
+        <ul>
+          <li><strong>对象模型：</strong>Bucket + Object Key 前缀模拟日期与批次目录。</li>
+          <li><strong>上传：</strong>Parquet 使用 5MB 分片上传，ETag 末尾 <code>-8</code> 表示 8 个分片。</li>
+          <li><strong>权限：</strong>桶私有，匿名访问返回 <strong>403</strong>；预签名 URL 临时访问返回 <strong>200</strong>。</li>
+          <li><strong>校验：</strong>记录 metadata、SHA-256；下载 Parquet 后哈希一致。</li>
+          <li><strong>下游：</strong>ClickHouse 通过 <code>s3()</code> 直接读取 lake-zone Parquet。</li>
+        </ul>
+
+        <div class="metrics">
+          <div class="metric"><b>3</b><span>Bucket</span></div>
+          <div class="metric"><b>39.1 MiB</b><span>Parquet 归档</span></div>
+          <div class="metric"><b>403</b><span>匿名访问</span></div>
+        </div>
+      </section>
+
+      <section class="card clickhouse">
+        <div class="card-head">
+          <div class="num">02</div>
+          <div>
+            <h2>ClickHouse</h2>
+            <span class="role-tag">列式分析主存储 · 批量写入与聚合</span>
+          </div>
+        </div>
+        <p class="lead">保存 250 万条行为明细和商品日聚合，负责日期分区、列压缩、统计查询和缓存重建的数据来源。</p>
+
+        <div class="diagram">
+          <div class="row-line">
+            <div class="table-box"><strong>ingestion_manifest</strong>batch_id / object_key / sha256</div>
+            <div class="small-arrow">↔</div>
+            <div class="table-box"><strong>fact_user_behavior</strong>2,502,423 行 · 9 个日期分区</div>
+          </div>
+          <div class="small-arrow down">↓ GROUP BY event_date, item_id</div>
+          <div class="table-box"><strong>agg_item_daily</strong>1,671,239 行 · pv / fav / cart / buy / total</div>
+          <div class="keyline">MergeTree · PARTITION BY toYYYYMMDD(event_date) · ORDER BY (event_date, item_id, user_id, event_time)</div>
+        </div>
+
+        <div class="section-label">怎么起作用</div>
+        <ul>
+          <li><strong>导入：</strong><code>INSERT SELECT FROM s3('http://minio:9000/...')</code>，2.21 秒导入。</li>
+          <li><strong>分区：</strong>按天形成 9 个分区，查询某一天可做分区裁剪。</li>
+          <li><strong>排序：</strong>面向日期、商品、用户查询，避免逐行全扫。</li>
+          <li><strong>压缩：</strong>Delta / DoubleDelta + ZSTD；明细压缩约 2.71 倍。</li>
+          <li><strong>关系：</strong>通过 <code>batch_id</code>、<code>object_key</code>、<code>sha256</code> 追溯 MinIO 对象。</li>
+        </ul>
+
+        <div class="metrics">
+          <div class="metric"><b>2.50M</b><span>明细行</span></div>
+          <div class="metric"><b>9</b><span>日期分区</span></div>
+          <div class="metric"><b>2.21s</b><span>MinIO 导入</span></div>
+        </div>
+      </section>
+
+      <section class="card redis">
+        <div class="card-head">
+          <div class="num">03</div>
+          <div>
+            <h2>Redis 主从</h2>
+            <span class="role-tag">缓存与在线状态层 · 热点低延迟访问</span>
+          </div>
+        </div>
+        <p class="lead">保存热点商品统计缓存、TopN 排行榜和负缓存；主节点写入，从节点异步复制，用于降级和故障实验。</p>
+
+        <div class="diagram">
+          <div class="row-line">
+            <div class="redis-box"><strong>redis-master</strong>127.0.0.1:16379 · 读写</div>
+            <div class="small-arrow">→</div>
+            <div class="redis-box"><strong>redis-replica</strong>127.0.0.1:16380 · 只读复制</div>
+          </div>
+          <div class="keyline"><strong>cache:item:{date}:{id}</strong> · String/JSON · TTL 300s<br><strong>rank:items:{date}</strong> · ZSet · TTL 600s &nbsp; | &nbsp; <strong>miss:item:{date}:{id}</strong> · TTL 30s</div>
+          <div class="keyline"><strong>cache-aside：</strong>先读 Redis → 未命中查 ClickHouse → SETEX 回填 Redis</div>
+        </div>
+
+        <div class="section-label">怎么起作用</div>
+        <ul>
+          <li><strong>查询加速：</strong>FastAPI 先读 Redis，命中则返回 <code>cache_hit=true</code>。</li>
+          <li><strong>缓存回填：</strong>未命中查询 <code>agg_item_daily</code>，再写入 Redis 并设置 TTL。</li>
+          <li><strong>排行榜：</strong>ZSet 以商品为 member、total 为 score；为空时从 ClickHouse 重建 Top1000。</li>
+          <li><strong>负缓存：</strong>不存在的商品缓存 30 秒，避免重复穿透 ClickHouse。</li>
+          <li><strong>降级：</strong>主节点不可用时，查询层直接查 ClickHouse 并记录 <code>clickhouse_fallback</code>。</li>
+        </ul>
+
+        <div class="metrics">
+          <div class="metric"><b>300s</b><span>商品缓存 TTL</span></div>
+          <div class="metric"><b>16379/16380</b><span>主 / 从端口</span></div>
+          <div class="metric"><b>1→1</b><span>主从复制</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom">
+      <div class="flow-panel">
+        <div class="panel-title">一次商品统计查询如何经过三套存储</div>
+        <div class="flow-row">
+          <div class="flow-box">客户端 / 压测</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box api">FastAPI<br>/items/{id}/stats</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box redis">先查 Redis<br>cache:item</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box ch">未命中查 ClickHouse<br>agg_item_daily</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box redis">回填 Redis<br>TTL 300s</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box">返回 JSON</div>
+        </div>
+        <div class="flow-note">
+          <span class="pill">命中：直接返回，低延迟</span>
+          <span class="pill warn">未命中：ClickHouse 回查并回填</span>
+          <span class="pill fail">故障：跳过 Redis，直接查 ClickHouse 降级</span>
+        </div>
+      </div>
+
+      <div class="relation-panel">
+        <div class="panel-title">三套存储的逻辑关系</div>
+        <div class="relation-line">
+          <span class="rel-tag rel-minio">MinIO</span>
+          <span>Parquet 对象</span>
+          <b>→</b>
+          <span><code>batch_id</code> / <code>object_key</code> / <code>sha256</code></span>
+          <b>→</b>
+          <span class="rel-tag rel-ch">ClickHouse</span>
+        </div>
+        <div class="relation-line">
+          <span class="rel-tag rel-ch">ClickHouse</span>
+          <span>agg_item_daily</span>
+          <b>↔</b>
+          <span><code>event_date</code> / <code>item_id</code></span>
+          <b>↔</b>
+          <span class="rel-tag rel-redis">Redis</span>
+        </div>
+        <div class="relation-line">
+          <span class="rel-tag rel-api">FastAPI</span>
+          <span>统一读写入口</span>
+          <b>→</b>
+          <span>Redis 优先 / ClickHouse 回退 / 重建缓存</span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span><strong>重点：</strong>三套存储不是重复保存，而是分别承担对象归档、列式分析、热点缓存三类不可替代负载。</span>
+      <span>当前为单机 Docker Desktop 多容器实验环境，不等同于生产多节点集群。</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -25,3 +25,13 @@ Thumbs.db
 
 # 临时运行日志
 *.tmp
+# 临时文件
+新建文件夹/
+docs/新建 文本文档.txt
+# Accidental temporary files
+**/新建 文本文档.txt
+# Office temporary files
+~$*
+
+# Accidental temporary text files
+新建 文本文档.txt

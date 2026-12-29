@@ -1,0 +1,9 @@
+{
+  "found": false,
+  "event_date": "2017-12-03",
+  "cache_hit": false,
+  "source": "clickhouse",
+  "redis_available": true,
+  "elapsed_ms": 12.544,
+  "data": null
+}

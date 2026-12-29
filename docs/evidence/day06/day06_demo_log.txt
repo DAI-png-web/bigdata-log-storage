@@ -1,0 +1,22 @@
+=== Day 6 Redis cache and hybrid query demo ===
+Event date: 2017-12-03
+Hot item: 2279428
+Health: {'clickhouse_ok': True, 'redis_master_ok': True, 'redis_replica_ok': True, 'connected_slaves': 1, 'replica_link_status': 'up'}
+Ranking rebuild: count=1000 elapsed_ms=118.196
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\ranking_redis_hit.json
+Top item from Redis: item_id=2279428 total=108
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\item_stats_miss.json
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\item_stats_hit.json
+Item stats flow: first_source=clickhouse first_ms=13.226 | second_source=redis second_ms=1.32
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\cache_ttl.json
+TTL info: {'item_cache_ttl_seconds': 300, 'missing_cache_ttl_seconds': -2, 'ranking_ttl_seconds': 600}
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\replica_snapshot.json
+Replica snapshot: {'redis_replica_available': True, 'item_cache_present': True, 'item_cache_data': {'event_date': '2017-12-03', 'item_id': 2279428, 'category_id': 2303546, 'pv': 98, 'fav': 7, 'cart': 3, 'buy': 0, 'total': 108}, 'rank_entries': [{'item_id': 2279428, 'total': 108}, {'item_id': 812879, 'total': 107}, {'item_id': 1535294, 'total': 106}]}
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\ranking_rebuilt_from_clickhouse.json
+Ranking after cache deletion: source=clickhouse_rebuilt elapsed_ms=113.065
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\missing_item_first.json
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\missing_item_second.json
+Negative cache flow: first_source=clickhouse second_source=redis_negative_cache
+Redis project keys: 3
+Evidence JSON: D:\bigdata-log-storage\docs\evidence\day06\day06_summary.json
+All Day 6 checks passed.
