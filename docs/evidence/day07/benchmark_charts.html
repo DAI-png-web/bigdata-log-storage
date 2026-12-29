@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>第7天并发压测结果</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 1920px;
+      height: 1200px;
+      overflow: hidden;
+      background: #f3f6fb;
+      color: #16243c;
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+    .page {
+      width: 1920px;
+      height: 1200px;
+      padding: 26px 34px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 36px;
+      color: #10213f;
+      letter-spacing: .5px;
+    }
+    .subtitle {
+      margin-top: 7px;
+      font-size: 17px;
+      color: #5b6b83;
+    }
+    .legend {
+      display: flex;
+      gap: 19px;
+      padding: 12px 18px;
+      background: #fff;
+      border: 1px solid #dbe4ef;
+      border-radius: 14px;
+      font-size: 15px;
+      color: #42536c;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 7px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      grid-template-rows: 492px 492px;
+      gap: 18px;
+      height: 1002px;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #dbe4ef;
+      border-radius: 19px;
+      box-shadow: 0 8px 24px rgba(32, 48, 78, .07);
+      padding: 18px 21px 17px;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #15243e;
+      margin-bottom: 4px;
+    }
+    .panel-subtitle {
+      font-size: 14px;
+      color: #6c7b91;
+      margin-bottom: 10px;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      margin-top: 8px;
+    }
+    .metric-card {
+      background: #f7f9fc;
+      border: 1px solid #dfe7f1;
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .metric-card b {
+      display: block;
+      font-size: 30px;
+      line-height: 1.05;
+      color: #15243e;
+    }
+    .metric-card span {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      color: #6c7a91;
+    }
+    .findings {
+      margin-top: 15px;
+      border-radius: 15px;
+      background: #f6f8fc;
+      border: 1px solid #e0e7f0;
+      padding: 15px 18px;
+    }
+    .findings h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      color: #172741;
+    }
+    .findings ul {
+      margin: 0;
+      padding-left: 21px;
+    }
+    .findings li {
+      margin: 8px 0;
+      font-size: 15px;
+      line-height: 1.46;
+      color: #43536c;
+    }
+    .findings strong { color: #172741; }
+    footer {
+      margin-top: 10px;
+      height: 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #6a798f;
+      font-size: 14px;
+    }
+    .axis-label { font-size: 14px; fill: #66758c; }
+    .axis-title { font-size: 15px; fill: #36465f; font-weight: 700; }
+    .grid-line { stroke: #e5ebf3; stroke-width: 1; }
+    .axis-line { stroke: #9aa8bb; stroke-width: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>第7天 · 并发压测结果总览</h1>
+        <div class="subtitle">2017-12-03 热缓存场景 · 并发 1/10/50/100 · 每个场景 1,000 请求 · 共 12,000 条原始请求</div>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#2563eb"></i>商品统计-热缓存</span>
+        <span><i class="dot" style="background:#dc3f3f"></i>热门排行-热缓存</span>
+        <span><i class="dot" style="background:#0f8f7f"></i>混合负载-70/30</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-title">吞吐量随并发变化</div>
+        <div class="panel-subtitle">单位：requests / second。并发 10 附近达到峰值，继续增加并发后吞吐量进入平台区。</div>
+        <svg viewBox="0 0 860 380" aria-label="吞吐量折线图">
+          <text x="430" y="17" text-anchor="middle" class="axis-title">吞吐量 (req/s)</text>
+
+          <line x1="80" y1="30" x2="830" y2="30" class="grid-line"/>
+          <line x1="80" y1="86.8" x2="830" y2="86.8" class="grid-line"/>
+          <line x1="80" y1="143.6" x2="830" y2="143.6" class="grid-line"/>
+          <line x1="80" y1="200.5" x2="830" y2="200.5" class="grid-line"/>
+          <line x1="80" y1="257.3" x2="830" y2="257.3" class="grid-line"/>
+          <line x1="80" y1="314.1" x2="830" y2="314.1" class="grid-line"/>
+
+          <text x="66" y="35" text-anchor="end" class="axis-label">220</text>
+          <text x="66" y="91.8" text-anchor="end" class="axis-label">176</text>
+          <text x="66" y="148.6" text-anchor="end" class="axis-label">132</text>
+          <text x="66" y="205.5" text-anchor="end" class="axis-label">88</text>
+          <text x="66" y="262.3" text-anchor="end" class="axis-label">44</text>
+          <text x="66" y="319.1" text-anchor="end" class="axis-label">0</text>
+
+          <line x1="80" y1="325" x2="830" y2="325" class="axis-line"/>
+
+          <polyline fill="none" stroke="#2563eb" stroke-width="4"
+            points="173.75,87.8 361.25,65.2 548.75,132.8 736.25,159.3"/>
+          <polyline fill="none" stroke="#dc3f3f" stroke-width="4"
+            points="173.75,155.0 361.25,54.9 548.75,132.3 736.25,125.0"/>
+          <polyline fill="none" stroke="#0f8f7f" stroke-width="4"
+            points="173.75,94.0 361.25,81.2 548.75,94.0 736.25,76.3"/>
+
+          <g fill="#2563eb">
+            <circle cx="173.75" cy="87.8" r="6"/><circle cx="361.25" cy="65.2" r="6"/>
+            <circle cx="548.75" cy="132.8" r="6"/><circle cx="736.25" cy="159.3" r="6"/>
+          </g>
+          <g fill="#dc3f3f">
+            <circle cx="173.75" cy="155.0" r="6"/><circle cx="361.25" cy="54.9" r="6"/>
+            <circle cx="548.75" cy="132.3" r="6"/><circle cx="736.25" cy="125.0" r="6"/>
+          </g>
+          <g fill="#0f8f7f">
+            <circle cx="173.75" cy="94.0" r="6"/><circle cx="361.25" cy="81.2" r="6"/>
+            <circle cx="548.75" cy="94.0" r="6"/><circle cx="736.25" cy="76.3" r="6"/>
+          </g>
+
+          <text x="173.75" y="350" text-anchor="middle" class="axis-label">并发 1</text>
+          <text x="361.25" y="350" text-anchor="middle" class="axis-label">并发 10</text>
+          <text x="548.75" y="350" text-anchor="middle" class="axis-label">并发 50</text>
+          <text x="736.25" y="350" text-anchor="middle" class="axis-label">并发 100</text>
+          <text x="455" y="374" text-anchor="middle" class="axis-title">并发数</text>
+        </svg>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">错误率与缓存命中率</div>
+        <div class="panel-subtitle">12 个测试组合全部成功，证明热缓存路径稳定。</div>
+        <div class="takeaway-grid">
+          <div class="metric-card"><b>12,000</b><span>原始请求数</span></div>
+          <div class="metric-card"><b>0.00%</b><span>错误率</span></div>
+          <div class="metric-card"><b>100.0%</b><span>缓存命中率</span></div>
+          <div class="metric-card"><b>12,000</b><span>HTTP 200</span></div>
+        </div>
+        <div class="findings" style="margin-top:18px">
+          <h3>结果说明</h3>
+          <ul>
+            <li>所有请求的状态码均为 <strong>200</strong>；</li>
+            <li>商品统计、排行榜和混合负载均命中 <strong>Redis</strong>；</li>
+            <li>因此本组数据衡量的是热缓存 API 路径，不代表 ClickHouse 直查性能；</li>
+            <li>第 8 天会停止 Redis 主节点，再验证降级到 ClickHouse 的延迟变化。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">P99 延迟随并发变化</div>
+        <div class="panel-subtitle">99% 的请求延迟不高于该值。高并发下 P99 上升至秒级，说明尾延迟主要来自单进程排队。</div>
+        <svg viewBox="0 0 860 380" aria-label="P99折线图">
+          <text x="430" y="17" text-anchor="middle" class="axis-title">P99 延迟 (ms)</text>
+
+          <line x1="80" y1="30" x2="830" y2="30" class="grid-line"/>
+          <line x1="80" y1="104.25" x2="830" y2="104.25" class="grid-line"/>
+          <line x1="80" y1="178.5" x2="830" y2="178.5" class="grid-line"/>
+          <line x1="80" y1="252.75" x2="830" y2="252.75" class="grid-line"/>
+
+          <text x="66" y="35" text-anchor="end" class="axis-label">3500</text>
+          <text x="66" y="109.25" text-anchor="end" class="axis-label">2625</text>
+          <text x="66" y="183.5" text-anchor="end" class="axis-label">1750</text>
+          <text x="66" y="257.75" text-anchor="end" class="axis-label">875</text>
+          <text x="66" y="319" text-anchor="end" class="axis-label">0</text>
+
+          <line x1="80" y1="325" x2="830" y2="325" class="axis-line"/>
+
+          <polyline fill="none" stroke="#2563eb" stroke-width="4"
+            points="173.75,324.3 361.25,312.3 548.75,201.2 736.25,47.5"/>
+          <polyline fill="none" stroke="#dc3f3f" stroke-width="4"
+            points="173.75,320.8 361.25,312.5 548.75,196.4 736.25,94.8"/>
+          <polyline fill="none" stroke="#0f8f7f" stroke-width="4"
+            points="173.75,324.2 361.25,310.6 548.75,220.0 736.25,135.5"/>
+
+          <g fill="#2563eb">
+            <circle cx="173.75" cy="324.3" r="6"/><circle cx="361.25" cy="312.3" r="6"/>
+            <circle cx="548.75" cy="201.2" r="6"/><circle cx="736.25" cy="47.5" r="6"/>
+          </g>
+          <g fill="#dc3f3f">
+            <circle cx="173.75" cy="320.8" r="6"/><circle cx="361.25" cy="312.5" r="6"/>
+            <circle cx="548.75" cy="196.4" r="6"/><circle cx="736.25" cy="94.8" r="6"/>
+          </g>
+          <g fill="#0f8f7f">
+            <circle cx="173.75" cy="324.2" r="6"/><circle cx="361.25" cy="310.6" r="6"/>
+            <circle cx="548.75" cy="220.0" r="6"/><circle cx="736.25" cy="135.5" r="6"/>
+          </g>
+
+          <text x="173.75" y="350" text-anchor="middle" class="axis-label">并发 1</text>
+          <text x="361.25" y="350" text-anchor="middle" class="axis-label">并发 10</text>
+          <text x="548.75" y="350" text-anchor="middle" class="axis-label">并发 50</text>
+          <text x="736.25" y="350" text-anchor="middle" class="axis-label">并发 100</text>
+          <text x="455" y="374" text-anchor="middle" class="axis-title">并发数</text>
+        </svg>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">混合负载 P50 / P95 / P99</div>
+        <div class="panel-subtitle">70% 商品统计 + 30% 排行榜；并发 10 后 P95/P99 快速上升。</div>
+        <svg viewBox="0 0 860 380" aria-label="混合负载延迟分位图">
+          <text x="430" y="17" text-anchor="middle" class="axis-title">延迟 (ms)</text>
+
+          <line x1="80" y1="30" x2="830" y2="30" class="grid-line"/>
+          <line x1="80" y1="104.25" x2="830" y2="104.25" class="grid-line"/>
+          <line x1="80" y1="178.5" x2="830" y2="178.5" class="grid-line"/>
+          <line x1="80" y1="252.75" x2="830" y2="252.75" class="grid-line"/>
+
+          <text x="66" y="35" text-anchor="end" class="axis-label">2400</text>
+          <text x="66" y="109.25" text-anchor="end" class="axis-label">1800</text>
+          <text x="66" y="183.5" text-anchor="end" class="axis-label">1200</text>
+          <text x="66" y="257.75" text-anchor="end" class="axis-label">600</text>
+          <text x="66" y="319" text-anchor="end" class="axis-label">0</text>
+
+          <line x1="80" y1="325" x2="830" y2="325" class="axis-line"/>
+
+          <polyline fill="none" stroke="#64748b" stroke-width="4"
+            points="173.75,324.3 361.25,319.6 548.75,301.0 736.25,278.8"/>
+          <polyline fill="none" stroke="#b58900" stroke-width="4"
+            points="173.75,324.1 361.25,311.6 548.75,226.9 736.25,149.2"/>
+          <polyline fill="none" stroke="#dc3f3f" stroke-width="4"
+            points="173.75,323.9 361.25,304.0 548.75,171.8 736.25,48.7"/>
+
+          <g fill="#64748b">
+            <circle cx="173.75" cy="324.3" r="6"/><circle cx="361.25" cy="319.6" r="6"/>
+            <circle cx="548.75" cy="301.0" r="6"/><circle cx="736.25" cy="278.8" r="6"/>
+          </g>
+          <g fill="#b58900">
+            <circle cx="173.75" cy="324.1" r="6"/><circle cx="361.25" cy="311.6" r="6"/>
+            <circle cx="548.75" cy="226.9" r="6"/><circle cx="736.25" cy="149.2" r="6"/>
+          </g>
+          <g fill="#dc3f3f">
+            <circle cx="173.75" cy="323.9" r="6"/><circle cx="361.25" cy="304.0" r="6"/>
+            <circle cx="548.75" cy="171.8" r="6"/><circle cx="736.25" cy="48.7" r="6"/>
+          </g>
+
+          <text x="173.75" y="350" text-anchor="middle" class="axis-label">并发 1</text>
+          <text x="361.25" y="350" text-anchor="middle" class="axis-label">并发 10</text>
+          <text x="548.75" y="350" text-anchor="middle" class="axis-label">并发 50</text>
+          <text x="736.25" y="350" text-anchor="middle" class="axis-label">并发 100</text>
+          <text x="455" y="374" text-anchor="middle" class="axis-title">并发数</text>
+        </svg>
+      </section>
+    </div>
+
+    <footer>
+      <span><strong>结论：</strong>热缓存路径错误率 0%，但单机单 worker 在并发 50/100 时出现明显排队，P99 上升至秒级；最终报告以 12,000 条原始日志为证据。</span>
+      <span>测试环境：Windows 11 · 16 CPU · Python 3.12.10 · Uvicorn 单 worker · FastAPI + Redis</span>
+    </footer>
+  </div>
+</body>
+</html>

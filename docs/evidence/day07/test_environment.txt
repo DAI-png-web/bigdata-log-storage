@@ -1,0 +1,17 @@
+Day 7 Benchmark Environment
+===========================
+OS: Windows-11-10.0.26300-SP0
+CPU count: 16
+Python: 3.12.10
+API base URL: http://127.0.0.1:8010
+Web server: Uvicorn single worker, FastAPI sync endpoints
+Redis: Redis 7.4 master/replica
+ClickHouse: 24.8
+Event date: 2017-12-03
+Hot item: 2279428
+Concurrency levels: 1, 10, 50, 100
+Requests per case: 1000
+Scenarios: item_hot, ranking_hot, mixed (70/30)
+Total raw requests: 12000
+Cache path measured: Redis warm-cache
+Limitations: client and server run on the same Windows host
