@@ -1,0 +1,95 @@
+services:
+  minio:
+    image: bitnamilegacy/minio:2025.7.23-debian-12-r5
+    container_name: bigdata-minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+      MINIO_DEFAULT_BUCKETS: raw-zone,lake-zone,payload-zone
+      MINIO_BROWSER: "on"
+      MINIO_CONSOLE_ADDRESS: ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/bitnami/minio/data
+    networks:
+      - bigdata-net
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: bigdata-clickhouse
+    environment:
+      CLICKHOUSE_USER: admin
+      CLICKHOUSE_PASSWORD: clickhouse123
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "8123:8123"
+      - "9009:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user admin --password clickhouse123 --query 'SELECT 1' >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - bigdata-net
+
+  redis-master:
+    image: redis:7.4-alpine
+    container_name: bigdata-redis-master
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--protected-mode",
+        "no"
+      ]
+    ports:
+      - "127.0.0.1:16379:6379"
+    volumes:
+      - redis_master_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - bigdata-net
+
+  redis-replica:
+    image: redis:7.4-alpine
+    container_name: bigdata-redis-replica
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--protected-mode",
+        "no",
+        "--replicaof",
+        "redis-master",
+        "6379"
+      ]
+    ports:
+      - "127.0.0.1:16380:6379"
+    volumes:
+      - redis_replica_data:/data
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    networks:
+      - bigdata-net
+
+volumes:
+  minio_data:
+  clickhouse_data:
+  redis_master_data:
+  redis_replica_data:
+
+networks:
+  bigdata-net:
+    driver: bridge

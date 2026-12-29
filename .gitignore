@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 环境变量和密钥
+.env
+.env.*
+
+# 原始数据和大文件，不提交到 Git
+data/raw/
+data/processed/
+data/large_payload/
+uploads/
+tmp/
+
+# IDE
+.vscode/
+.idea/
+
+# 系统文件
+Thumbs.db
+.DS_Store
+
+# 临时运行日志
+*.tmp
