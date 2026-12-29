@@ -1,0 +1,47 @@
+MinIO endpoint: 127.0.0.1:9000
+Project root: D:\bigdata-log-storage
+Raw sample exists: D:\bigdata-log-storage\data\processed\userbehavior_sample_1000.csv
+Bucket exists: raw-zone
+Bucket exists: lake-zone
+Bucket exists: payload-zone
+Uploaded: raw-zone/taobao/dt=2017-11-25/batch=taobao_1of40_v2/userbehavior_sample_1000.csv
+Uploaded with multipart-capable client: lake-zone/taobao/dt=2017-11-25_2017-12-03/batch=taobao_1of40_v2/taobao_clean.parquet
+Uploaded: lake-zone/taobao/_manifests/batch=taobao_1of40_v2/data_profile.json
+Uploaded large value: payload-zone/taobao/dt=2017-11-25/event_id=1.json (65665 bytes)
+Listing bucket: raw-zone
+  taobao/dt=2017-11-25/batch=taobao_1of40_v2/userbehavior_sample_1000.csv size=36684 etag=a362280773cad9434c162c9db755c0c2
+Object count in raw-zone: 1
+Listing bucket: lake-zone
+  taobao/_manifests/batch=taobao_1of40_v2/data_profile.json size=898 etag=d423d5359a6408ef301c2d3e755649b6
+  taobao/dt=2017-11-25_2017-12-03/batch=taobao_1of40_v2/taobao_clean.parquet size=40973496 etag=4ba4dc85c8c112e039205cda0603fd04-8
+Object count in lake-zone: 2
+Listing bucket: payload-zone
+  taobao/dt=2017-11-25/event_id=1.json size=65665 etag=d56b730e42b4ed128850e607136c4ce9
+Object count in payload-zone: 1
+OBJECT bucket=raw-zone key=taobao/dt=2017-11-25/batch=taobao_1of40_v2/userbehavior_sample_1000.csv
+  size=36684
+  etag=a362280773cad9434c162c9db755c0c2
+  content_type=text/csv
+  metadata={'Accept-Ranges': 'bytes', 'Content-Length': '36684', 'Content-Type': 'text/csv', 'ETag': '"a362280773cad9434c162c9db755c0c2"', 'Last-Modified': 'Tue, 29 Dec 2026 03:33:41 GMT', 'Server': 'MinIO', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains', 'Vary': 'Origin, Accept-Encoding', 'X-Amz-Id-2': 'dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8', 'X-Amz-Request-Id': '18F59C10A241E0EC', 'X-Content-Type-Options': 'nosniff', 'X-Ratelimit-Limit': '4097', 'X-Ratelimit-Remaining': '4097', 'X-Xss-Protection': '1; mode=block', 'x-amz-meta-rows': '1000', 'x-amz-meta-sha256': '940c98a0322a6190d1f7436ba7ed1dd5aee5f246285668018eddbaf986f09d73', 'x-amz-meta-source': 'tianchi-649-raw-sample', 'Date': 'Tue, 29 Dec 2026 03:33:41 GMT'}
+OBJECT bucket=lake-zone key=taobao/dt=2017-11-25_2017-12-03/batch=taobao_1of40_v2/taobao_clean.parquet
+  size=40973496
+  etag=4ba4dc85c8c112e039205cda0603fd04-8
+  content_type=application/vnd.apache.parquet
+  metadata={'Accept-Ranges': 'bytes', 'Content-Length': '40973496', 'Content-Type': 'application/vnd.apache.parquet', 'ETag': '"4ba4dc85c8c112e039205cda0603fd04-8"', 'Last-Modified': 'Tue, 29 Dec 2026 03:33:41 GMT', 'Server': 'MinIO', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains', 'Vary': 'Origin, Accept-Encoding', 'X-Amz-Id-2': 'dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8', 'X-Amz-Request-Id': '18F59C10A2644D09', 'X-Content-Type-Options': 'nosniff', 'X-Ratelimit-Limit': '4097', 'X-Ratelimit-Remaining': '4097', 'X-Xss-Protection': '1; mode=block', 'x-amz-meta-batch-id': 'taobao_1of40_v2', 'x-amz-meta-compression': 'zstd', 'x-amz-meta-rows': '2502423', 'x-amz-meta-sha256': '316ddd86e4d7793a21e238156da76d132028df6554e59ed9c75131df31411868', 'x-amz-meta-source': 'tianchi-649', 'Date': 'Tue, 29 Dec 2026 03:33:41 GMT'}
+OBJECT bucket=lake-zone key=taobao/_manifests/batch=taobao_1of40_v2/data_profile.json
+  size=898
+  etag=d423d5359a6408ef301c2d3e755649b6
+  content_type=application/json
+  metadata={'Accept-Ranges': 'bytes', 'Content-Length': '898', 'Content-Type': 'application/json', 'ETag': '"d423d5359a6408ef301c2d3e755649b6"', 'Last-Modified': 'Tue, 29 Dec 2026 03:33:41 GMT', 'Server': 'MinIO', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains', 'Vary': 'Origin, Accept-Encoding', 'X-Amz-Id-2': 'dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8', 'X-Amz-Request-Id': '18F59C10A28038BB', 'X-Content-Type-Options': 'nosniff', 'X-Ratelimit-Limit': '4097', 'X-Ratelimit-Remaining': '4097', 'X-Xss-Protection': '1; mode=block', 'x-amz-meta-batch-id': 'taobao_1of40_v2', 'x-amz-meta-source': 'day03-data-profile', 'Date': 'Tue, 29 Dec 2026 03:33:41 GMT'}
+OBJECT bucket=payload-zone key=taobao/dt=2017-11-25/event_id=1.json
+  size=65665
+  etag=d56b730e42b4ed128850e607136c4ce9
+  content_type=application/json
+  metadata={'Accept-Ranges': 'bytes', 'Content-Length': '65665', 'Content-Type': 'application/json', 'ETag': '"d56b730e42b4ed128850e607136c4ce9"', 'Last-Modified': 'Tue, 29 Dec 2026 03:33:41 GMT', 'Server': 'MinIO', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains', 'Vary': 'Origin, Accept-Encoding', 'X-Amz-Id-2': 'dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8', 'X-Amz-Request-Id': '18F59C10A2A0CBF5', 'X-Content-Type-Options': 'nosniff', 'X-Ratelimit-Limit': '4097', 'X-Ratelimit-Remaining': '4097', 'X-Xss-Protection': '1; mode=block', 'x-amz-meta-event-id': '1', 'x-amz-meta-payload-type': 'page-snapshot', 'x-amz-meta-synthetic': 'true', 'Date': 'Tue, 29 Dec 2026 03:33:41 GMT'}
+Anonymous access HTTP status: 403 (expected 403)
+Presigned GET status: 200, bytes=36684
+Range GET status: 206, bytes=1024
+Source Parquet SHA256: 316ddd86e4d7793a21e238156da76d132028df6554e59ed9c75131df31411868
+Downloaded Parquet SHA256: 316ddd86e4d7793a21e238156da76d132028df6554e59ed9c75131df31411868
+Download verification: MATCH
+Day 4 MinIO demo completed successfully.
