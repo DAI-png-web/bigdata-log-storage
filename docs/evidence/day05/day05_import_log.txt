@@ -1,0 +1,18 @@
+Expected rows: 2502423
+Batch ID: taobao_1of40_v2
+Parquet SHA256: 316ddd86e4d7793a21e238156da76d132028df6554e59ed9c75131df31411868
+MinIO source: http://minio:9000/lake-zone/taobao/dt=2017-11-25_2017-12-03/batch=taobao_1of40_v2/taobao_clean.parquet
+Database ready: bigdata
+DDL executed: 01_create_fact_user_behavior.sql
+DDL executed: 02_create_ingestion_manifest.sql
+DDL executed: 03_create_agg_item_daily.sql
+Fact rows before import: 0
+Imported from MinIO in 2213.80 ms
+Fact rows after import: 2502423
+Manifest row inserted.
+agg_item_daily built in 837.78 ms
+Daily counts match Day 3 evidence.
+Behavior counts match Day 3 evidence.
+Fact partition count: 9
+agg_item_daily rows: 1671239
+All Day 5 verification checks passed.

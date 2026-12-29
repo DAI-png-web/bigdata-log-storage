@@ -1,0 +1,9 @@
+﻿query_name,elapsed_ms,rows_returned
+import_from_minio_s3,2213.801,2502423
+build_agg_item_daily,837.782,0
+daily_counts,18.234,9
+behavior_counts,179.673,4
+top20_items,71.086,20
+table_storage,53.222,3
+manifest_rows,49.101,1
+describe_fact,47.381,9

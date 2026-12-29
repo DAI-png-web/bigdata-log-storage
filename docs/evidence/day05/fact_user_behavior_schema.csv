@@ -1,0 +1,10 @@
+﻿name,type,default_type,default_expression,comment,codec_expression,ttl_expression
+event_id,UInt64,,,,"Delta(8), ZSTD(3)",
+user_id,UInt64,,,,ZSTD(3),
+item_id,UInt64,,,,ZSTD(3),
+category_id,UInt64,,,,ZSTD(3),
+behavior_type,LowCardinality(String),,,,,
+event_time,"DateTime64(6, 'Asia/Shanghai')",,,,"DoubleDelta, ZSTD(3)",
+event_date,Date,,,,"Delta(2), ZSTD(3)",
+batch_id,LowCardinality(String),,,,,
+source_row,UInt64,,,,"Delta(8), ZSTD(3)",

@@ -1,0 +1,2 @@
+﻿batch_id,object_bucket,object_key,row_count,sha256,imported_rows,imported_at,status
+taobao_1of40_v2,lake-zone,taobao/dt=2017-11-25_2017-12-03/batch=taobao_1of40_v2/taobao_clean.parquet,2502423,316ddd86e4d7793a21e238156da76d132028df6554e59ed9c75131df31411868,2502423,2026-12-29 15:06:18+08:00,success

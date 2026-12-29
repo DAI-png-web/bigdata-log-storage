@@ -1,0 +1,4 @@
+﻿table,rows,compressed_bytes,uncompressed_bytes
+agg_item_daily,1671239,11591549,72939001
+fact_user_behavior,2502423,48012842,130146114
+ingestion_manifest,1,1047,262
