@@ -1,0 +1,9 @@
+﻿scenario,concurrency,requests,requests_per_second,time_taken_s,mean_ms_across_requests,p50_ms,p95_ms,p99_ms,max_ms,ab_failed_requests,connect_failures,receive_failures,exceptions,length_mismatch,non_2xx_responses,transport_failures,raw_tsv_file
+item_hot,1,1000,54.82,18.24,18.24,16,27,35,54,116,0,0,0,116,0,0,ab_item_hot_c1.tsv
+item_hot,10,1000,227.89,4.388,43.88,41,73,94,118,371,0,0,0,371,0,0,ab_item_hot_c10.tsv
+item_hot,50,1000,225.71,4.431,221.525,192,452,539,580,709,0,0,0,709,0,0,ab_item_hot_c50.tsv
+item_hot,100,1000,207.97,4.808,480.835,454,788,911,950,758,0,0,0,758,0,0,ab_item_hot_c100.tsv
+ranking_hot,1,1000,56.34,17.748,17.748,16,24,34,55,116,0,0,0,116,0,0,ab_ranking_hot_c1.tsv
+ranking_hot,10,1000,183.25,5.457,54.569,50,101,122,144,478,0,0,0,478,0,0,ab_ranking_hot_c10.tsv
+ranking_hot,50,1000,191.85,5.212,260.623,238,433,504,569,748,0,0,0,748,0,0,ab_ranking_hot_c50.tsv
+ranking_hot,100,1000,187.88,5.322,532.243,471,897,1025,1040,818,0,0,0,818,0,0,ab_ranking_hot_c100.tsv

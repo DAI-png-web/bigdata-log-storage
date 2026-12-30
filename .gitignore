@@ -35,3 +35,8 @@ docs/新建 文本文档.txt
 
 # Accidental temporary text files
 新建 文本文档.txt
+
+# Day 7 transient console/process logs
+docs/evidence/day07/benchmark_console.log
+docs/evidence/day07/benchmark_exit_code.txt
+docs/evidence/day07/benchmark_api_*.log

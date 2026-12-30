@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -20,6 +19,7 @@ from app.service import (  # noqa: E402
     health_status,
     list_project_redis_keys,
     rebuild_ranking,
+    wait_for_redis_replication,
 )
 
 EVIDENCE_DIR = PROJECT_ROOT / "docs" / "evidence" / "day06"
@@ -116,7 +116,15 @@ def main() -> None:
     save_json("cache_ttl.json", ttl_info)
     log(f"TTL info: {ttl_info}")
 
-    time.sleep(0.5)
+    wait_result = wait_for_redis_replication(timeout_ms=2000)
+    save_json("replica_wait.json", wait_result)
+
+    if not wait_result["replication_ok"]:
+        raise RuntimeError(
+            f"Redis replica did not acknowledge replication: {wait_result}"
+        )
+
+    log(f"Replica WAIT result: {wait_result}")
 
     replica_snapshot = get_replica_snapshot(
         EVENT_DATE,
@@ -193,6 +201,7 @@ def main() -> None:
         "item_miss": item_miss,
         "item_hit": item_hit,
         "ttl_info": ttl_info,
+        "replica_wait": wait_result,
         "replica_snapshot": replica_snapshot,
         "ranking_rebuilt": ranking_rebuilt,
         "missing_first": missing_first,

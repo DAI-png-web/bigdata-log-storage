@@ -8,6 +8,7 @@ import platform
 import statistics
 import time
 import uuid
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,18 +23,56 @@ SUMMARY_CSV_PATH = EVIDENCE_DIR / "benchmark_summary.csv"
 SUMMARY_JSON_PATH = EVIDENCE_DIR / "benchmark_summary.json"
 RUN_LOG_PATH = EVIDENCE_DIR / "benchmark_run_log.txt"
 
-BASE_URL = "http://127.0.0.1:8010"
+BASE_URL = os.getenv(
+    "BENCHMARK_BASE_URL",
+    "http://127.0.0.1:8010",
+).rstrip("/")
+
 EVENT_DATE = "2017-12-03"
 HOT_ITEM_ID = 2279428
+MISSING_ITEM_IDS = [
+    999900000000 + index
+    for index in range(20)
+]
 
-CONCURRENCY_LEVELS = [1, 10, 50, 100]
-REQUESTS_PER_CASE = 1000
-SCENARIOS = ["item_hot", "ranking_hot", "mixed"]
+CONCURRENCY_LEVELS = [
+    int(value.strip())
+    for value in os.getenv(
+        "BENCHMARK_CONCURRENCY",
+        "1,10,50,100",
+    ).split(",")
+    if value.strip()
+]
+REQUESTS_PER_CASE = int(
+    os.getenv("BENCHMARK_REQUESTS", "1000")
+)
+WARMUP_REQUESTS_PER_ENDPOINT = int(
+    os.getenv("BENCHMARK_WARMUP", "25")
+)
+SCENARIOS = [
+    value.strip()
+    for value in os.getenv(
+        "BENCHMARK_SCENARIOS",
+        "item_hot,ranking_hot,mixed",
+    ).split(",")
+    if value.strip()
+]
+
+SERVER_WORKERS = int(os.getenv("SERVER_WORKERS", "4"))
+SERVER_MODE = (
+    "Docker bigdata-api container; Uvicorn four workers; "
+    "FastAPI sync endpoints executed in the AnyIO threadpool"
+)
+SERVER_START_COMMAND = (
+    "docker compose api command: python -m uvicorn app.main:app "
+    "--host 0.0.0.0 --port 8000 --workers 4 "
+    "--log-level warning"
+)
 
 SCENARIO_LABELS = {
     "item_hot": "商品统计-热缓存",
     "ranking_hot": "热门排行-热缓存",
-    "mixed": "混合负载-70/30",
+    "mixed": "混合负载-热/排行/冷缺失",
 }
 
 LOG_LINES: list[str] = []
@@ -50,9 +89,9 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def item_url() -> str:
+def item_url(item_id: int = HOT_ITEM_ID) -> str:
     return (
-        f"{BASE_URL}/items/{HOT_ITEM_ID}/stats"
+        f"{BASE_URL}/items/{int(item_id)}/stats"
         f"?event_date={EVENT_DATE}"
     )
 
@@ -64,9 +103,12 @@ def ranking_url() -> str:
     )
 
 
-def operation_url(operation: str) -> str:
+def operation_url(operation: str, item_id: int | None = None) -> str:
     if operation == "item_stats":
-        return item_url()
+        return item_url(item_id or HOT_ITEM_ID)
+
+    if operation == "missing_item":
+        return item_url(item_id or MISSING_ITEM_IDS[0])
 
     if operation == "ranking":
         return ranking_url()
@@ -78,12 +120,26 @@ def build_specs(test_scenario: str) -> list[dict]:
     specs: list[dict] = []
 
     for index in range(REQUESTS_PER_CASE):
+        item_id: int | None = None
+
         if test_scenario == "item_hot":
             operation = "item_stats"
+            item_id = HOT_ITEM_ID
         elif test_scenario == "ranking_hot":
             operation = "ranking"
         elif test_scenario == "mixed":
-            operation = "item_stats" if index % 10 < 7 else "ranking"
+            bucket = index % 10
+
+            if bucket < 7:
+                operation = "item_stats"
+                item_id = HOT_ITEM_ID
+            elif bucket < 9:
+                operation = "ranking"
+            else:
+                operation = "missing_item"
+                item_id = MISSING_ITEM_IDS[
+                    (index // 10) % len(MISSING_ITEM_IDS)
+                ]
         else:
             raise ValueError(f"Unknown scenario: {test_scenario}")
 
@@ -91,11 +147,32 @@ def build_specs(test_scenario: str) -> list[dict]:
             {
                 "test_scenario": test_scenario,
                 "operation": operation,
+                "item_id": item_id,
                 "request_index": index,
+                "expected_missing": operation == "missing_item",
             }
         )
 
     return specs
+
+
+def extract_routing_fields(payload: dict) -> tuple[bool | None, str | None]:
+    cache_hit = None
+    source = None
+
+    body = payload
+    detail = payload.get("detail")
+
+    if isinstance(detail, dict):
+        body = detail
+
+    if isinstance(body.get("cache_hit"), bool):
+        cache_hit = body["cache_hit"]
+
+    if isinstance(body.get("source"), str):
+        source = body["source"]
+
+    return cache_hit, source
 
 
 async def execute_request(
@@ -103,7 +180,10 @@ async def execute_request(
     concurrency: int,
     spec: dict,
 ) -> dict:
-    url = operation_url(spec["operation"])
+    url = operation_url(
+        spec["operation"],
+        spec.get("item_id"),
+    )
     started_at = utc_now()
     started = time.perf_counter()
 
@@ -116,7 +196,12 @@ async def execute_request(
     try:
         response = await client.get(url)
         status_code = response.status_code
-        ok = 200 <= status_code < 300
+
+        expected_missing = bool(spec.get("expected_missing"))
+        ok = (
+            200 <= status_code < 300
+            or (expected_missing and status_code == 404)
+        )
 
         try:
             payload = response.json()
@@ -124,9 +209,7 @@ async def execute_request(
             payload = None
 
         if isinstance(payload, dict):
-            if isinstance(payload.get("cache_hit"), bool):
-                cache_hit = payload["cache_hit"]
-            source = payload.get("source")
+            cache_hit, source = extract_routing_fields(payload)
 
         if not ok:
             error = response.text[:300]
@@ -142,7 +225,9 @@ async def execute_request(
         "test_scenario": spec["test_scenario"],
         "concurrency": int(concurrency),
         "operation": spec["operation"],
+        "item_id": spec.get("item_id"),
         "request_index": int(spec["request_index"]),
+        "expected_missing": bool(spec.get("expected_missing")),
         "status_code": int(status_code),
         "latency_ms": round(elapsed_ms, 4),
         "ok": bool(ok),
@@ -202,6 +287,12 @@ def summarize_case(
             * 100
         )
 
+    source_counter = Counter(
+        str(item["source"])
+        for item in records
+        if item["source"]
+    )
+
     throughput = len(records) / wall_seconds if wall_seconds > 0 else 0.0
 
     return {
@@ -221,6 +312,22 @@ def summarize_case(
         "p99_ms": round(float(p99), 4),
         "max_ms": round(float(max(latencies)), 4),
         "cache_hit_rate_pct": round(cache_hit_rate, 4),
+        "source_distribution": dict(sorted(source_counter.items())),
+        "source_redis_count": int(source_counter.get("redis", 0)),
+        "source_clickhouse_count": int(
+            source_counter.get("clickhouse", 0)
+        ),
+        "source_negative_cache_count": int(
+            source_counter.get("redis_negative_cache", 0)
+        ),
+        "expected_missing_404_count": int(
+            sum(
+                1
+                for item in records
+                if item["expected_missing"]
+                and item["status_code"] == 404
+            )
+        ),
     }
 
 
@@ -249,6 +356,10 @@ def write_outputs() -> None:
         "P99_ms",
         "最大延迟_ms",
         "缓存命中率%",
+        "source_redis",
+        "source_clickhouse",
+        "source_negative_cache",
+        "source_distribution_json",
     ]
 
     with SUMMARY_CSV_PATH.open(
@@ -277,6 +388,15 @@ def write_outputs() -> None:
                     "P99_ms": item["p99_ms"],
                     "最大延迟_ms": item["max_ms"],
                     "缓存命中率%": item["cache_hit_rate_pct"],
+                    "source_redis": item["source_redis_count"],
+                    "source_clickhouse": item["source_clickhouse_count"],
+                    "source_negative_cache": (
+                        item["source_negative_cache_count"]
+                    ),
+                    "source_distribution_json": json.dumps(
+                        item["source_distribution"],
+                        ensure_ascii=False,
+                    ),
                 }
             )
 
@@ -286,14 +406,66 @@ def write_outputs() -> None:
                 "base_url": BASE_URL,
                 "event_date": EVENT_DATE,
                 "hot_item_id": HOT_ITEM_ID,
+                "missing_item_ids": MISSING_ITEM_IDS,
                 "concurrency_levels": CONCURRENCY_LEVELS,
                 "requests_per_case": REQUESTS_PER_CASE,
+                "warmup_requests_per_endpoint": (
+                    WARMUP_REQUESTS_PER_ENDPOINT
+                ),
+                "server_workers": SERVER_WORKERS,
+                "server_mode": SERVER_MODE,
+                "server_start_command": SERVER_START_COMMAND,
                 "summary": SUMMARIES,
             },
             ensure_ascii=False,
             indent=2,
         ),
         encoding="utf-8",
+    )
+
+
+async def warm_cache(client: httpx.AsyncClient) -> None:
+    tasks = []
+
+    for _ in range(WARMUP_REQUESTS_PER_ENDPOINT):
+        tasks.append(client.get(item_url()))
+        tasks.append(client.get(ranking_url()))
+
+    await asyncio.gather(*tasks)
+
+
+async def refresh_case_cache(client: httpx.AsyncClient) -> dict:
+    rebuild_response = await client.post(
+        f"{BASE_URL}/cache/rebuild"
+        f"?event_date={EVENT_DATE}&size=1000"
+    )
+    rebuild_response.raise_for_status()
+
+    delete_response = await client.delete(
+        f"{BASE_URL}/cache/items/{HOT_ITEM_ID}"
+        f"?event_date={EVENT_DATE}"
+    )
+    delete_response.raise_for_status()
+
+    item_response = await client.get(item_url())
+    item_response.raise_for_status()
+
+    await warm_cache(client)
+
+    return rebuild_response.json()
+
+
+async def clear_missing_item_cache(
+    client: httpx.AsyncClient,
+) -> None:
+    async def delete_one(item_id: int) -> None:
+        await client.delete(
+            f"{BASE_URL}/cache/items/{item_id}"
+            f"?event_date={EVENT_DATE}"
+        )
+
+    await asyncio.gather(
+        *(delete_one(item_id) for item_id in MISSING_ITEM_IDS)
     )
 
 
@@ -314,18 +486,11 @@ async def warm_up(client: httpx.AsyncClient) -> dict:
     if health.get("replica_link_status") != "up":
         raise RuntimeError(f"Redis replication is not up: {health}")
 
-    rebuild_response = await client.post(
-        f"{BASE_URL}/cache/rebuild"
-        f"?event_date={EVENT_DATE}&size=1000"
-    )
-    rebuild_response.raise_for_status()
-
-    await client.get(item_url())
-    await client.get(ranking_url())
+    rebuild_result = await refresh_case_cache(client)
 
     return {
         "health": health,
-        "ranking_rebuild": rebuild_response.json(),
+        "ranking_rebuild": rebuild_result,
     }
 
 
@@ -337,12 +502,17 @@ async def async_main() -> None:
     log(f"Base URL: {BASE_URL}")
     log(f"Event date: {EVENT_DATE}")
     log(f"Hot item: {HOT_ITEM_ID}")
+    log(f"Missing item pool size: {len(MISSING_ITEM_IDS)}")
     log(f"Concurrency levels: {CONCURRENCY_LEVELS}")
     log(f"Requests per case: {REQUESTS_PER_CASE}")
+    log(f"Warmup per endpoint per case: {WARMUP_REQUESTS_PER_ENDPOINT}")
     log(f"Scenarios: {SCENARIOS}")
     log(f"Python: {platform.python_version()}")
     log(f"Platform: {platform.platform()}")
     log(f"CPU count: {os.cpu_count()}")
+    log(f"Server workers: {SERVER_WORKERS}")
+    log(f"Server mode: {SERVER_MODE}")
+    log(f"Server start command: {SERVER_START_COMMAND}")
 
     limits = httpx.Limits(
         max_connections=max(CONCURRENCY_LEVELS) * 2,
@@ -367,10 +537,15 @@ async def async_main() -> None:
                     f"concurrency={concurrency}"
                 )
 
-                # Refresh TTLs before every case so the benchmark
-                # exercises the intended warm-cache path.
-                await client.get(item_url())
-                await client.get(ranking_url())
+                case_rebuild = await refresh_case_cache(client)
+                log(
+                    "Case cache refreshed: "
+                    f"rebuilt_count={case_rebuild['rebuilt_count']}, "
+                    f"elapsed_ms={case_rebuild['elapsed_ms']}"
+                )
+
+                if test_scenario == "mixed":
+                    await clear_missing_item_cache(client)
 
                 records, wall_seconds = await run_case(
                     client,
@@ -394,7 +569,8 @@ async def async_main() -> None:
                     f"P95={summary['p95_ms']} ms, "
                     f"P99={summary['p99_ms']} ms, "
                     f"error_rate={summary['error_rate_pct']}%, "
-                    f"cache_hit_rate={summary['cache_hit_rate_pct']}%"
+                    f"cache_hit_rate={summary['cache_hit_rate_pct']}%, "
+                    f"sources={summary['source_distribution']}"
                 )
 
     log("")

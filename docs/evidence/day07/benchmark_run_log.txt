@@ -1,53 +1,46 @@
 === Day 7 concurrent benchmark ===
-Started at: 2026-12-29T09:04:05.777398+00:00
-Base URL: http://127.0.0.1:8010
+Started at: 2026-12-30T03:01:42.815161+00:00
+Base URL: http://127.0.0.1:8000
 Event date: 2017-12-03
 Hot item: 2279428
-Concurrency levels: [1, 10, 50, 100]
-Requests per case: 1000
+Missing item pool size: 20
+Concurrency levels: [1, 10]
+Requests per case: 300
+Warmup per endpoint per case: 5
 Scenarios: ['item_hot', 'ranking_hot', 'mixed']
-Python: 3.12.10
-Platform: Windows-11-10.0.26300-SP0
+Python: 3.12.16
+Platform: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with
 CPU count: 16
+Server workers: 4
+Server mode: Docker bigdata-api container; Uvicorn four workers; FastAPI sync endpoints executed in the AnyIO threadpool
+Server start command: docker compose api command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4 --log-level warning
 Warmup health: {'clickhouse_ok': True, 'redis_master_ok': True, 'redis_replica_ok': True, 'connected_slaves': 1, 'replica_link_status': 'up'}
-Warmup rebuild: {'event_date': '2017-12-03', 'requested_size': 1000, 'rebuilt_count': 1000, 'source': 'clickhouse', 'redis_available': True, 'elapsed_ms': 169.12}
+Warmup rebuild: {'event_date': '2017-12-03', 'requested_size': 1000, 'rebuilt_count': 1000, 'source': 'clickhouse', 'redis_available': True, 'elapsed_ms': 456.791}
 
 Running scenario=item_hot concurrency=1
-Result: throughput=176.945 req/s, P50=5.431 ms, P95=6.9579 ms, P99=8.4434 ms, error_rate=0.0%, cache_hit_rate=100.0%
+Case cache refreshed: rebuilt_count=1000, elapsed_ms=398.474
+Result: throughput=17.67 req/s, P50=50.62 ms, P95=80.2083 ms, P99=101.9147 ms, error_rate=0.0%, cache_hit_rate=100.0%, sources={'redis': 300}
 
 Running scenario=ranking_hot concurrency=1
-Result: throughput=126.741 req/s, P50=6.0029 ms, P95=8.801 ms, P99=49.8557 ms, error_rate=0.0%, cache_hit_rate=100.0%
+Case cache refreshed: rebuilt_count=1000, elapsed_ms=638.378
+Result: throughput=16.973 req/s, P50=53.4104 ms, P95=83.551 ms, P99=136.5586 ms, error_rate=0.0%, cache_hit_rate=100.0%, sources={'redis': 300}
 
 Running scenario=mixed concurrency=1
-Result: throughput=172.298 req/s, P50=5.5491 ms, P95=7.3245 ms, P99=9.2779 ms, error_rate=0.0%, cache_hit_rate=100.0%
+Case cache refreshed: rebuilt_count=1000, elapsed_ms=507.743
+Result: throughput=16.637 req/s, P50=52.3379 ms, P95=108.6221 ms, P99=144.3947 ms, error_rate=0.0%, cache_hit_rate=93.3333%, sources={'clickhouse': 20, 'redis': 270, 'redis_negative_cache': 10}
 
 Running scenario=item_hot concurrency=10
-Result: throughput=193.723 req/s, P50=40.0114 ms, P95=98.7258 ms, P99=151.1971 ms, error_rate=0.0%, cache_hit_rate=100.0%
+Case cache refreshed: rebuilt_count=1000, elapsed_ms=631.834
+Result: throughput=10.13 req/s, P50=846.4663 ms, P95=1837.938 ms, P99=3103.534 ms, error_rate=0.0%, cache_hit_rate=100.0%, sources={'redis': 300}
 
 Running scenario=ranking_hot concurrency=10
-Result: throughput=201.451 req/s, P50=37.664 ms, P95=99.9223 ms, P99=148.7715 ms, error_rate=0.0%, cache_hit_rate=100.0%
+Case cache refreshed: rebuilt_count=1000, elapsed_ms=449.251
+Result: throughput=11.065 req/s, P50=820.0602 ms, P95=1564.3886 ms, P99=2915.0992 ms, error_rate=0.0%, cache_hit_rate=100.0%, sources={'redis': 300}
 
 Running scenario=mixed concurrency=10
-Result: throughput=181.803 req/s, P50=43.6319 ms, P95=109.0606 ms, P99=171.0206 ms, error_rate=0.0%, cache_hit_rate=100.0%
+Case cache refreshed: rebuilt_count=1000, elapsed_ms=547.494
+Result: throughput=11.304 req/s, P50=750.9081 ms, P95=1604.7817 ms, P99=2275.0728 ms, error_rate=0.0%, cache_hit_rate=93.3333%, sources={'clickhouse': 20, 'redis': 270, 'redis_negative_cache': 10}
 
-Running scenario=item_hot concurrency=50
-Result: throughput=143.351 req/s, P50=243.6268 ms, P95=921.1216 ms, P99=1468.4936 ms, error_rate=0.0%, cache_hit_rate=100.0%
-
-Running scenario=ranking_hot concurrency=50
-Result: throughput=143.706 req/s, P50=232.2145 ms, P95=934.9401 ms, P99=1525.753 ms, error_rate=0.0%, cache_hit_rate=100.0%
-
-Running scenario=mixed concurrency=50
-Result: throughput=172.237 req/s, P50=195.0882 ms, P95=797.968 ms, P99=1246.4365 ms, error_rate=0.0%, cache_hit_rate=100.0%
-
-Running scenario=item_hot concurrency=100
-Result: throughput=123.55 req/s, P50=544.1898 ms, P95=2264.6224 ms, P99=3291.6956 ms, error_rate=0.0%, cache_hit_rate=100.0%
-
-Running scenario=ranking_hot concurrency=100
-Result: throughput=149.141 req/s, P50=481.7904 ms, P95=1783.9267 ms, P99=2731.7304 ms, error_rate=0.0%, cache_hit_rate=100.0%
-
-Running scenario=mixed concurrency=100
-Result: throughput=185.473 req/s, P50=376.2092 ms, P95=1430.6138 ms, P99=2248.0981 ms, error_rate=0.0%, cache_hit_rate=100.0%
-
-Total requests recorded: 12000
+Total requests recorded: 1800
 Benchmark completed.
-Total benchmark elapsed: 76.131 s
+Total benchmark elapsed: 150.640 s

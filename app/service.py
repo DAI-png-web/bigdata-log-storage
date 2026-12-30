@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import threading
 import time
 from datetime import date
 from typing import Any
@@ -12,27 +14,35 @@ from redis.exceptions import RedisError
 
 logger = logging.getLogger(__name__)
 
-CLICKHOUSE_HOST = "localhost"
-CLICKHOUSE_PORT = 8123
-CLICKHOUSE_USER = "admin"
-CLICKHOUSE_PASSWORD = "clickhouse123"
+CLICKHOUSE_HOST = os.getenv("CLICKHOUSE_HOST", "localhost")
+CLICKHOUSE_PORT = int(os.getenv("CLICKHOUSE_PORT", "8123"))
+CLICKHOUSE_USER = os.getenv("CLICKHOUSE_USER", "admin")
+CLICKHOUSE_PASSWORD = os.getenv(
+    "CLICKHOUSE_PASSWORD",
+    "clickhouse123",
+)
 
-REDIS_MASTER_HOST = "127.0.0.1"
-REDIS_MASTER_PORT = 16379
-REDIS_REPLICA_HOST = "127.0.0.1"
-REDIS_REPLICA_PORT = 16380
+REDIS_MASTER_HOST = os.getenv(
+    "REDIS_MASTER_HOST",
+    "127.0.0.1",
+)
+REDIS_MASTER_PORT = int(
+    os.getenv("REDIS_MASTER_PORT", "16379")
+)
+REDIS_REPLICA_HOST = os.getenv(
+    "REDIS_REPLICA_HOST",
+    "127.0.0.1",
+)
+REDIS_REPLICA_PORT = int(
+    os.getenv("REDIS_REPLICA_PORT", "16380")
+)
 
 CACHE_TTL_SECONDS = 300
 RANK_TTL_SECONDS = 600
 MISS_TTL_SECONDS = 30
 RANK_SIZE = 1000
 
-_ch = clickhouse_connect.get_client(
-    host=CLICKHOUSE_HOST,
-    port=CLICKHOUSE_PORT,
-    username=CLICKHOUSE_USER,
-    password=CLICKHOUSE_PASSWORD,
-)
+_thread_local = threading.local()
 
 _redis = redis.Redis(
     host=REDIS_MASTER_HOST,
@@ -49,6 +59,25 @@ _redis_replica = redis.Redis(
     socket_connect_timeout=0.5,
     socket_timeout=1.0,
 )
+
+
+def _get_clickhouse_client():
+    client = getattr(
+        _thread_local,
+        "clickhouse_client",
+        None,
+    )
+
+    if client is None:
+        client = clickhouse_connect.get_client(
+            host=CLICKHOUSE_HOST,
+            port=CLICKHOUSE_PORT,
+            username=CLICKHOUSE_USER,
+            password=CLICKHOUSE_PASSWORD,
+        )
+        _thread_local.clickhouse_client = client
+
+    return client
 
 
 def normalize_event_date(value: str) -> str:
@@ -92,7 +121,7 @@ def _query_item_clickhouse(event_date: str, item_id: int) -> dict[str, Any] | No
     LIMIT 1
     """
 
-    result = _ch.query(sql)
+    result = _get_clickhouse_client().query(sql)
 
     if not result.result_rows:
         return None
@@ -219,7 +248,7 @@ def _query_ranking_clickhouse(
     LIMIT {int(limit)}
     """
 
-    result = _ch.query(sql)
+    result = _get_clickhouse_client().query(sql)
 
     return [
         (int(row[0]), int(row[1]))
@@ -406,6 +435,25 @@ def get_replica_snapshot(
         }
 
 
+def wait_for_redis_replication(
+    timeout_ms: int = 2000,
+) -> dict[str, Any]:
+    acknowledged = int(
+        _redis.execute_command(
+            "WAIT",
+            1,
+            int(timeout_ms),
+        )
+    )
+
+    return {
+        "requested_replicas": 1,
+        "timeout_ms": int(timeout_ms),
+        "acknowledged_replicas": acknowledged,
+        "replication_ok": acknowledged >= 1,
+    }
+
+
 def list_project_redis_keys() -> list[str]:
     keys: set[str] = set()
 
@@ -428,7 +476,11 @@ def health_status() -> dict[str, Any]:
     replica_link_status: str | None = None
 
     try:
-        value = _ch.query("SELECT 1").result_rows[0][0]
+        value = (
+            _get_clickhouse_client()
+            .query("SELECT 1")
+            .result_rows[0][0]
+        )
         clickhouse_ok = int(value) == 1
     except Exception as exc:
         logger.warning("ClickHouse health check failed: %s", exc)

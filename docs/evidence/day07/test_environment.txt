@@ -1,17 +1,39 @@
 Day 7 Benchmark Environment
 ===========================
-OS: Windows-11-10.0.26300-SP0
-CPU count: 16
-Python: 3.12.10
-API base URL: http://127.0.0.1:8010
-Web server: Uvicorn single worker, FastAPI sync endpoints
-Redis: Redis 7.4 master/replica
-ClickHouse: 24.8
+Host OS: Windows 11 10.0.26300
+Host CPU count: 16
+Docker Desktop backend: WSL2
+API container: bigdata-api (Alpine + Python 3.12.16)
+API command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4 --log-level warning
+API internal address: http://127.0.0.1:8000
+Redis: redis-master:6379 / redis-replica:6379 (Docker network)
+ClickHouse: clickhouse:8123 (Docker network)
 Event date: 2017-12-03
 Hot item: 2279428
+
+Formal performance test
+-----------------------
+Client: ApacheBench 2.3 inside bigdata-api container
+Scenarios: item_hot, ranking_hot
 Concurrency levels: 1, 10, 50, 100
 Requests per case: 1000
-Scenarios: item_hot, ranking_hot, mixed (70/30)
-Total raw requests: 12000
-Cache path measured: Redis warm-cache
-Limitations: client and server run on the same Windows host
+Total formal requests: 8000
+Raw latency files: ab_*.tsv
+Summary files: ab_*.txt, ab_summary.csv, ab_summary.json
+
+Functional routing validation
+-----------------------------
+Client: Python 3.12.16 + httpx inside bigdata-api container
+Scenarios: item_hot, ranking_hot, mixed (70% item + 20% ranking + 10% missing item)
+Concurrency levels: 1, 10
+Requests per case: 300
+Total functional requests: 1800
+Raw request log: raw_requests.jsonl
+Summary files: benchmark_summary.csv, benchmark_summary.json
+
+Note
+----
+Python httpx is used only for functional routing validation because the
+Python client overhead is significant in this shared single-host environment.
+ApacheBench is used for formal throughput/latency measurements to isolate
+server-side performance.

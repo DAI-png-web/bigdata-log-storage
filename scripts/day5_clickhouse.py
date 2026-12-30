@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 
@@ -20,20 +21,38 @@ PARQUET_LOCAL = PROJECT_ROOT / "data" / "processed" / "taobao_clean.parquet"
 EVIDENCE_DIR = PROJECT_ROOT / "docs" / "evidence" / "day05"
 LOG_PATH = EVIDENCE_DIR / "day05_import_log.txt"
 
-CLICKHOUSE_HOST = "localhost"
-CLICKHOUSE_PORT = 8123
-CLICKHOUSE_USER = "admin"
-CLICKHOUSE_PASSWORD = "clickhouse123"
+CLICKHOUSE_HOST = os.getenv("CLICKHOUSE_HOST", "localhost")
+CLICKHOUSE_PORT = int(os.getenv("CLICKHOUSE_PORT", "8123"))
+CLICKHOUSE_USER = os.getenv("CLICKHOUSE_USER", "admin")
+CLICKHOUSE_PASSWORD = os.getenv(
+    "CLICKHOUSE_PASSWORD",
+    "clickhouse123",
+)
 
-MINIO_ENDPOINT = "http://minio:9000"
-MINIO_ACCESS_KEY = "minioadmin"
-MINIO_SECRET_KEY = "minioadmin123"
+MINIO_ENDPOINT = os.getenv(
+    "MINIO_ENDPOINT",
+    "http://minio:9000",
+)
+MINIO_ACCESS_KEY = os.getenv(
+    "MINIO_ACCESS_KEY",
+    "minioadmin",
+)
+MINIO_SECRET_KEY = os.getenv(
+    "MINIO_SECRET_KEY",
+    "minioadmin123",
+)
 
 LAKE_KEY = (
     "taobao/dt=2017-11-25_2017-12-03/batch=taobao_1of40_v2/"
     "taobao_clean.parquet"
 )
 S3_URL = f"{MINIO_ENDPOINT}/lake-zone/{LAKE_KEY}"
+S3_SOURCE = (
+    f"s3('{S3_URL}', "
+    f"'{MINIO_ACCESS_KEY}', "
+    f"'{MINIO_SECRET_KEY}', "
+    f"'Parquet')"
+)
 
 SQL_FILES = [
     SQL_DIR / "01_create_fact_user_behavior.sql",
@@ -142,6 +161,8 @@ def main() -> None:
     )
 
     query_metrics: list[dict[str, object]] = []
+    import_metric: dict[str, object] | None = None
+    agg_metric: dict[str, object] | None = None
 
     try:
         client.command("CREATE DATABASE IF NOT EXISTS bigdata")
@@ -170,6 +191,34 @@ def main() -> None:
         log(f"Fact rows before import: {fact_count}")
 
         if fact_count == 0:
+            null_source_fields = int(
+                scalar(
+                    client,
+                    f"""
+                    SELECT countIf(
+                        event_id IS NULL
+                        OR user_id IS NULL
+                        OR item_id IS NULL
+                        OR category_id IS NULL
+                        OR behavior_type IS NULL
+                        OR event_time IS NULL
+                        OR event_date IS NULL
+                        OR batch_id IS NULL
+                        OR source_row IS NULL
+                    )
+                    FROM {S3_SOURCE}
+                    """,
+                )
+            )
+
+            if null_source_fields > 0:
+                raise RuntimeError(
+                    "MinIO Parquet contains rows with NULL required fields: "
+                    f"{null_source_fields}"
+                )
+
+            log("Source null-field validation: 0 rows")
+
             import_sql = f"""
             INSERT INTO bigdata.fact_user_behavior
             (
@@ -208,19 +257,27 @@ def main() -> None:
                 '{MINIO_SECRET_KEY}',
                 'Parquet'
             )
+            WHERE event_id IS NOT NULL
+              AND user_id IS NOT NULL
+              AND item_id IS NOT NULL
+              AND category_id IS NOT NULL
+              AND behavior_type IS NOT NULL
+              AND event_time IS NOT NULL
+              AND event_date IS NOT NULL
+              AND batch_id IS NOT NULL
+              AND source_row IS NOT NULL
             """
 
             start = time.perf_counter()
             client.command(import_sql)
             elapsed_ms = (time.perf_counter() - start) * 1000
 
-            query_metrics.append(
-                {
-                    "query_name": "import_from_minio_s3",
-                    "elapsed_ms": round(elapsed_ms, 3),
-                    "rows_returned": expected_rows,
-                }
-            )
+            import_metric = {
+                "query_name": "import_from_minio_s3",
+                "elapsed_ms": round(elapsed_ms, 3),
+                "rows_returned": 0,
+            }
+            query_metrics.append(import_metric)
             log(
                 f"Imported from MinIO in {elapsed_ms:.2f} ms"
             )
@@ -241,6 +298,9 @@ def main() -> None:
             raise RuntimeError(
                 f"Fact row count mismatch: {fact_count} != {expected_rows}"
             )
+
+        if import_metric is not None:
+            import_metric["rows_returned"] = fact_count
 
         log(f"Fact rows after import: {fact_count}")
 
@@ -288,6 +348,32 @@ def main() -> None:
             scalar(client, "SELECT count() FROM bigdata.agg_item_daily")
         )
 
+        multi_category_item_count = int(
+            scalar(
+                client,
+                """
+                SELECT count()
+                FROM
+                (
+                    SELECT item_id
+                    FROM bigdata.fact_user_behavior
+                    GROUP BY item_id
+                    HAVING uniqExact(category_id) > 1
+                )
+                """,
+            )
+        )
+
+        if multi_category_item_count > 0:
+            raise RuntimeError(
+                "Items with multiple category_id values found: "
+                f"{multi_category_item_count}"
+            )
+
+        log(
+            "Category consistency check: 0 items with multiple categories"
+        )
+
         if agg_count == 0 or args.reload:
             agg_sql = """
             INSERT INTO bigdata.agg_item_daily
@@ -305,13 +391,13 @@ def main() -> None:
             SELECT
                 event_date,
                 item_id,
-                any(category_id) AS category_id,
+                min(category_id) AS category_id,
                 countIf(behavior_type = 'pv') AS pv,
                 countIf(behavior_type = 'fav') AS fav,
                 countIf(behavior_type = 'cart') AS cart,
                 countIf(behavior_type = 'buy') AS buy,
                 count() AS total,
-                any(batch_id) AS batch_id
+                min(batch_id) AS batch_id
             FROM bigdata.fact_user_behavior
             GROUP BY event_date, item_id
             """
@@ -320,13 +406,12 @@ def main() -> None:
             client.command(agg_sql)
             elapsed_ms = (time.perf_counter() - start) * 1000
 
-            query_metrics.append(
-                {
-                    "query_name": "build_agg_item_daily",
-                    "elapsed_ms": round(elapsed_ms, 3),
-                    "rows_returned": 0,
-                }
-            )
+            agg_metric = {
+                "query_name": "build_agg_item_daily",
+                "elapsed_ms": round(elapsed_ms, 3),
+                "rows_returned": 0,
+            }
+            query_metrics.append(agg_metric)
             log(
                 f"agg_item_daily built in {elapsed_ms:.2f} ms"
             )
@@ -466,6 +551,13 @@ def main() -> None:
             EVIDENCE_DIR / "fact_user_behavior_schema.csv",
         )
 
+        agg_count = int(
+            scalar(client, "SELECT count() FROM bigdata.agg_item_daily")
+        )
+
+        if agg_metric is not None:
+            agg_metric["rows_returned"] = agg_count
+
         with (EVIDENCE_DIR / "query_metrics.csv").open(
             "w",
             newline="",
@@ -482,9 +574,6 @@ def main() -> None:
             writer.writeheader()
             writer.writerows(query_metrics)
 
-        agg_count = int(
-            scalar(client, "SELECT count() FROM bigdata.agg_item_daily")
-        )
         log(f"agg_item_daily rows: {agg_count}")
         log("All Day 5 verification checks passed.")
 

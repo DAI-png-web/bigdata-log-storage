@@ -1,6 +1,9 @@
 from __future__ import annotations
-from fastapi.responses import HTMLResponse
+
+import asyncio
+
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse
 from redis.exceptions import RedisError
 
 from .service import (
@@ -25,7 +28,7 @@ def health() -> dict:
 
 
 @app.get("/items/{item_id}/stats")
-def item_stats(
+async def item_stats(
     item_id: int,
     event_date: str = Query(
         ...,
@@ -34,7 +37,9 @@ def item_stats(
     ),
 ) -> dict:
     try:
-        result = get_item_stats(event_date, item_id)
+        result = await asyncio.to_thread(
+            get_item_stats, event_date, item_id
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -42,6 +47,7 @@ def item_stats(
         raise HTTPException(status_code=404, detail=result)
 
     return result
+
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def home() -> HTMLResponse:
@@ -70,8 +76,10 @@ def home() -> HTMLResponse:
 </html>
 """
     )
+
+
 @app.get("/rankings/items")
-def item_ranking(
+async def item_ranking(
     event_date: str = Query(
         ...,
         description="事件日期，格式 YYYY-MM-DD",
@@ -80,7 +88,9 @@ def item_ranking(
     limit: int = Query(10, ge=1, le=100),
 ) -> dict:
     try:
-        return get_item_ranking(event_date, limit)
+        return await asyncio.to_thread(
+            get_item_ranking, event_date, limit
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
