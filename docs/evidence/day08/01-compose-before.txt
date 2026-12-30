@@ -1,0 +1,6 @@
+NAME                    IMAGE                                        COMMAND                  SERVICE         CREATED       STATUS                        PORTS
+bigdata-api             bigdata-log-storage-api                      "docker-entrypoint.s…"   api             4 hours ago   Up 3 hours                    127.0.0.1:8011->8000/tcp
+bigdata-clickhouse      clickhouse/clickhouse-server:24.8            "/entrypoint.sh"         clickhouse      2 days ago    Up 20 hours (healthy)         0.0.0.0:8123->8123/tcp, [::]:8123->8123/tcp, 0.0.0.0:9009->9000/tcp, [::]:9009->9000/tcp
+bigdata-minio           bitnamilegacy/minio:2025.7.23-debian-12-r5   "/opt/bitnami/script…"   minio           2 days ago    Up 20 hours                   0.0.0.0:9000-9001->9000-9001/tcp, [::]:9000-9001->9000-9001/tcp
+bigdata-redis-master    redis:7.4-alpine                             "docker-entrypoint.s…"   redis-master    2 days ago    Up About a minute (healthy)   127.0.0.1:16379->6379/tcp
+bigdata-redis-replica   redis:7.4-alpine                             "docker-entrypoint.s…"   redis-replica   2 days ago    Up 20 hours                   127.0.0.1:16380->6379/tcp

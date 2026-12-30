@@ -1,0 +1,160 @@
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:35:59.433 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:04.440 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:05.474 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:11.003 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:12.052 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:17.080 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:18.115 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:23.117 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:24.158 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:29.164 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:30.204 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:35.209 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:36.226 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:41.231 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:42.271 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:47.274 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:48.322 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:53.326 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:54.359 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:36:59.362 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:00.403 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:05.409 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:06.435 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:10.398 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:11.431 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:15.331 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:16.366 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:20.307 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:21.346 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:26.350 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:27.384 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:31.398 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:32.439 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:36.387 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:37.445 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:41.429 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:42.462 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:46.353 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:47.383 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:51.275 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:52.304 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:56.230 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:37:57.258 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:01.131 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:02.163 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:06.022 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:07.039 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:10.979 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:12.016 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:15.899 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:16.929 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:20.810 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:21.845 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:25.786 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:26.827 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:30.713 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:31.751 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:35.624 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:36.642 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:40.564 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:41.596 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:45.483 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:46.512 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:50.396 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:51.426 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:55.368 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:38:56.395 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:00.298 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:01.327 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:05.231 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:06.247 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:10.153 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:11.180 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:15.074 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:16.101 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:19.972 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:21.001 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:24.922 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:25.947 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:29.822 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:30.851 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:34.744 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:35.774 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:39.713 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:40.736 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:44.629 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:45.655 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:49.511 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:50.537 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:54.476 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:55.503 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:39:59.396 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:00.426 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:04.307 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:05.334 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:09.279 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:10.304 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:14.195 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:15.220 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:19.098 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:20.127 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:24.088 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:25.116 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:29.007 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:30.045 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:33.948 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:34.980 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:34.988 * MASTER <-> REPLICA sync started
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:34.989 * Non blocking connect for SYNC fired the event.
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:34.993 * Master replied to PING, replication can continue...
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:34.996 * Trying a partial resynchronization (request 99ea7d6962ac3aefc84b113265fe4ffd8ac75415:637).
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:39.964 * Full resync from master: b65d91a2ad5919cb8562e64d95926eb20b508e53:2
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:39.973 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:39.978 * Discarding previously cached master state.
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:39.979 * MASTER <-> REPLICA sync: Flushing old data
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:39.991 * MASTER <-> REPLICA sync: Loading DB in memory
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.010 * Loading RDB produced by version 7.4.12
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.010 * RDB age 1 seconds
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.010 * RDB memory usage when created 0.98 Mb
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.010 * Done loading RDB, keys loaded: 2, keys expired: 0.
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.011 * MASTER <-> REPLICA sync: Finished with success
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.013 * Creating AOF incr file temp-appendonly.aof.incr on background rewrite
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.018 * Background append only file rewriting started by pid 86
+bigdata-redis-replica  | 86:C 30 Dec 2026 06:40:40.036 * Successfully created the temporary AOF base file temp-rewriteaof-bg-86.aof
+bigdata-redis-replica  | 86:C 30 Dec 2026 06:40:40.039 * Fork CoW for AOF rewrite: current 0 MB, peak 0 MB, average 0 MB
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.069 * Background AOF rewrite terminated with success
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.069 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-86.aof into appendonly.aof.11.base.rdb
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.070 * Successfully renamed the temporary AOF incr file temp-appendonly.aof.incr into appendonly.aof.11.incr.aof
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.090 * Removing the history file appendonly.aof.10.incr.aof in the background
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.091 * Removing the history file appendonly.aof.10.base.rdb in the background
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:40:40.110 * Background AOF rewrite finished successfully
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:42:00.610 * 100 changes in 300 seconds. Saving...
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:42:00.614 * Background saving started by pid 93
+bigdata-redis-replica  | 93:C 30 Dec 2026 06:42:00.641 * DB saved on disk
+bigdata-redis-replica  | 93:C 30 Dec 2026 06:42:00.645 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:42:00.722 * Background saving terminated with success
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:20.618 * Connection with master lost.
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:20.618 * Caching the disconnected master state.
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:20.618 * Reconnecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:20.622 * MASTER <-> REPLICA sync started
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:20.622 # Error condition on socket for SYNC: Connection refused
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:21.269 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:21.273 * MASTER <-> REPLICA sync started
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:21.273 # Error condition on socket for SYNC: Connection refused
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:22.305 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:27.309 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:28.352 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:32.309 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:33.342 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:37.205 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:38.265 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:42.150 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:43.180 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:47.067 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:48.117 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:52.025 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:53.059 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:58.067 # Unable to connect to MASTER: Resource temporarily unavailable
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:43:59.135 * Connecting to MASTER redis-master:6379
+bigdata-redis-replica  | 1:S 30 Dec 2026 06:44:04.140 # Unable to connect to MASTER: Resource temporarily unavailable

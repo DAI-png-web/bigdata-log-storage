@@ -10,7 +10,9 @@ from typing import Any
 
 import clickhouse_connect
 import redis
+from redis.backoff import NoBackoff
 from redis.exceptions import RedisError
+from redis.retry import Retry
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +52,7 @@ _redis = redis.Redis(
     decode_responses=True,
     socket_connect_timeout=0.5,
     socket_timeout=1.0,
+    retry=Retry(NoBackoff(), 0),
 )
 
 _redis_replica = redis.Redis(
@@ -58,6 +61,7 @@ _redis_replica = redis.Redis(
     decode_responses=True,
     socket_connect_timeout=0.5,
     socket_timeout=1.0,
+    retry=Retry(NoBackoff(), 0),
 )
 
 

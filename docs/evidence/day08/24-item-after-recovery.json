@@ -1,0 +1,1 @@
+{"status": 200, "elapsed_ms": 281.131, "body": {"found": true, "event_date": "2017-12-03", "cache_hit": false, "source": "clickhouse", "redis_available": true, "elapsed_ms": 114.831, "data": {"event_date": "2017-12-03", "item_id": 2279428, "category_id": 2303546, "pv": 98, "fav": 7, "cart": 3, "buy": 0, "total": 108}}}
